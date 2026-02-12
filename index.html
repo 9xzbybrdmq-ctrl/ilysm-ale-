@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>San Valentín</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  background:#e10600;
+  font-family:'Press Start 2P', monospace;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+
+.box{
+  background:white;
+  border:6px solid black;
+  width:520px;
+  padding:50px;
+  box-shadow:12px 12px 0 black;
+  text-align:center;
+  position:relative;
+  z-index:2;
+}
+
+.level{
+  display:inline-block;
+  background:black;
+  color:white;
+  padding:6px 18px;
+  font-size:10px;
+  margin-bottom:35px;
+}
+
+.question{
+  font-size:22px;
+  margin-bottom:45px;
+  line-height:1.4;
+}
+
+.option{
+  border:2px solid black;
+  padding:18px;
+  margin:20px 0;
+  font-size:12px;
+  cursor:pointer;
+  position:relative;
+  transition:0.2s;
+}
+
+.option:hover{
+  background:#f3f3f3;
+}
+
+.hidden{
+  display:none;
+}
+
+.final-text{
+  font-size:22px;
+  line-height:1.4;
+}
+
+.emoji{
+  font-size:60px;
+  margin-bottom:30px;
+}
+
+/* Botón estilo arcade */
+.arcade-button{
+  margin-top:40px;
+  background:#e10600;
+  color:white;
+  border:4px solid black;
+  padding:18px 40px;
+  font-size:12px;
+  display:inline-block;
+  cursor:pointer;
+  box-shadow:6px 6px 0 black;
+  transition:0.1s;
+}
+
+.arcade-button:active{
+  box-shadow:2px 2px 0 black;
+  transform:translate(4px,4px);
+}
+
+/* Corazones */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:20px;
+  animation:floatUp 6s linear infinite;
+  z-index:1;
+}
+
+@keyframes floatUp{
+  0%{ transform:translateY(0); opacity:1; }
+  100%{ transform:translateY(-110vh); opacity:0; }
+}
+
+/* Confeti */
+.confetti{
+  position:fixed;
+  top:-10px;
+  width:8px;
+  height:12px;
+  animation:fall 4s linear infinite;
+  z-index:1;
+}
+
+@keyframes fall{
+  0%{ transform:translateY(0) rotate(0deg); }
+  100%{ transform:translateY(110vh) rotate(360deg); }
+}
+
+/* Gatitos cayendo */
+.cat{
+  position:fixed;
+  top:-30px;
+  font-size:24px;
+  animation:fallCat 5s linear infinite;
+  z-index:1;
+}
+
+@keyframes fallCat{
+  0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+  100%{ transform:translateY(110vh) rotate(360deg); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- 🎮 Música Arcade -->
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4c7d0f6b88.mp3?filename=arcade-music-loop-110624.mp3" type="audio/mpeg">
+</audio>
+
+<div class="box" id="gameScreen">
+  <div class="level">NIVEL 3</div>
+
+  <div class="question">
+    ¿QUIERES SER MI<br>SAN VALENTÍN? 💗
+  </div>
+
+  <div class="option" onclick="yesAnswer()">
+    A) SÍ
+  </div>
+
+  <div class="option" id="noButton">
+    B) NO
+  </div>
+</div>
+
+<div class="box hidden" id="finalScreen">
+  <div class="emoji">😻</div>
+
+  <div class="final-text">
+    Si! Te quiero muchooo😽
+  </div>
+
+  <div class="arcade-button" onclick="restartGame()">
+    PLAY AGAIN
+  </div>
+</div>
+
+<script>
+
+const music = document.getElementById("bgMusic");
+
+/* Activar música en primer toque */
+document.addEventListener("click", () => {
+  music.play();
+}, { once: true });
+
+/* Botón NO que se mueve */
+const noBtn = document.getElementById("noButton");
+
+function moveButton(){
+  const x = Math.random()*200 - 100;
+  const y = Math.random()*150 - 75;
+  noBtn.style.transform = translate(${x}px, ${y}px);
+}
+
+noBtn.addEventListener("mouseenter", moveButton);
+noBtn.addEventListener("touchstart", moveButton);
+
+/* Al presionar SÍ */
+function yesAnswer(){
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("finalScreen").classList.remove("hidden");
+
+  startHearts();
+  startConfetti();
+  startCats();
+}
+
+/* Corazones */
+function startHearts(){
+  setInterval(()=>{
+    const heart = document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="💗";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(15+Math.random()*20)+"px";
+    heart.style.animationDuration=(4+Math.random()*3)+"s";
+    document.body.appendChild(heart);
+
+    setTimeout(()=>heart.remove(),7000);
+  },300);
+}
+
+/* Confeti */
+function startConfetti(){
+  const colors=["#ff0","#0ff","#f0f","#0f0","#ff6600"];
+
+  setInterval(()=>{
+    const conf=document.createElement("div");
+    conf.className="confetti";
+    conf.style.left=Math.random()*100+"vw";
+    conf.style.background=colors[Math.floor(Math.random()*colors.length)];
+    conf.style.animationDuration=(3+Math.random()*2)+"s";
+    document.body.appendChild(conf);
+
+    setTimeout(()=>conf.remove(),5000);
+  },150);
+}
+
+/* Gatitos 😽 */
+function startCats(){
+  setInterval(()=>{
+    const cat=document.createElement("div");
+    cat.className="cat";
+    cat.innerHTML="😽";
+    cat.style.left=Math.random()*100+"vw";
+    cat.style.animationDuration=(4+Math.random()*3)+"s";
+    document.body.appendChild(cat);
+
+    setTimeout(()=>cat.remove(),6000);
+  },500);
+}
+
+/* Reiniciar */
+function restartGame(){
+  location.reload();
+}
+
+</script>
+
+</body>
+</html>
